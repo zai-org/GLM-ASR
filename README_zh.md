@@ -66,17 +66,19 @@ sudo apt install ffmpeg
 
 ### 示例代码
 
-- transformers 5.0.0，需源代码安装，参考 requirements.txt
+- Transformers 5.x（参考 `requirements.txt`）。在仓库根目录运行以下示例。如需转录英语，请将音频路径改为 `examples/example_en.wav`。
 
 ```python
-from transformers import AutoModel, AutoProcessor
+from transformers import AutoProcessor, GlmAsrForConditionalGeneration
 import torch
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 repo_id = "zai-org/GLM-ASR-Nano-2512"
 
 processor = AutoProcessor.from_pretrained(repo_id)
-model = AutoModel.from_pretrained(repo_id, dtype=torch.bfloat16, device_map=device)
+model = GlmAsrForConditionalGeneration.from_pretrained(
+    repo_id, dtype=torch.bfloat16
+).to(device)
 
 messages = [
     {
@@ -84,7 +86,7 @@ messages = [
         "content": [
             {
                 "type": "audio",
-                "url": "example_zh.wav",
+                "url": "examples/example_zh.wav",
             },
             {"type": "text", "text": "Please transcribe this audio into text"},
         ],
