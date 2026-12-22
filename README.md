@@ -70,17 +70,19 @@ sudo apt install ffmpeg
 
 ### Example Code
 
-* transformers 5.0.0, requires installation from source, refer to requirements.txt
+* Transformers 5.x (see `requirements.txt`). Run this example from the repository root. For English, use `examples/example_en.wav`.
 
 ```python
-from transformers import AutoModel, AutoProcessor
+from transformers import AutoProcessor, GlmAsrForConditionalGeneration
 import torch
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 repo_id = "zai-org/GLM-ASR-Nano-2512"
 
 processor = AutoProcessor.from_pretrained(repo_id)
-model = AutoModel.from_pretrained(repo_id, dtype=torch.bfloat16, device_map=device)
+model = GlmAsrForConditionalGeneration.from_pretrained(
+    repo_id, dtype=torch.bfloat16
+).to(device)
 
 messages = [
     {
@@ -88,7 +90,7 @@ messages = [
         "content": [
             {
                 "type": "audio",
-                "url": "example_zh.wav",
+                "url": "examples/example_zh.wav",
             },
             {"type": "text", "text": "Please transcribe this audio into text"},
         ],
