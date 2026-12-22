@@ -34,7 +34,10 @@ def get_audio_token_length(seconds, merge_factor=2):
             L_in = L_out
         return L_out
 
-    mel_len = int(seconds * 100)
+    # Recover the integer sample count before flooring to complete hops.
+    # For example, 2.07 * 100 is just below 207 in floating point.
+    samples = round(seconds * WHISPER_FEAT_CFG["sampling_rate"])
+    mel_len = samples // WHISPER_FEAT_CFG["hop_length"]
     audio_len_after_cnn = get_T_after_cnn(mel_len)
     audio_token_num = (audio_len_after_cnn - merge_factor) // merge_factor + 1
 
