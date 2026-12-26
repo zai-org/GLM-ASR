@@ -114,11 +114,15 @@ pip install git+https://github.com/huggingface/transformers # 覆盖transformers
 python3 -m sglang.launch_server --model-path zai-org/GLM-ASR-Nano-2512 --served-model-name glm-asr --host 0.0.0.0 --port 8000
 ```
 
-发起请求:
+在客户端的仓库根目录运行以下示例。示例将 WAV 文件随请求发送，服务端无需访问客户端的本地路径。
 
 ```python
+import base64
+from pathlib import Path
+
 from openai import OpenAI
 
+audio = base64.b64encode(Path("examples/example_zh.wav").read_bytes()).decode("ascii")
 openai_api_key = "EMPTY"
 openai_api_base = "http://127.0.0.1:8000/v1"
 
@@ -131,7 +135,7 @@ response = client.chat.completions.create(
             "content": [
                 {
                     "type": "audio_url",
-                    "audio_url": {"url": "example_zh.wav"}
+                    "audio_url": {"url": f"data:audio/wav;base64,{audio}"}
                 },
                 {
                     "type": "text",
